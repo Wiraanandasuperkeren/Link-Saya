@@ -1,0 +1,7 @@
+<?php require "config/auth.php";require "config/database.php";$page_title="Kunjungan";
+if(isset($_GET["checkout"])){$pdo->prepare("UPDATE kunjungan SET jam_keluar=CURTIME(),status='Selesai' WHERE id=?")->execute([(int)$_GET["checkout"]]);header("Location: kunjungan.php");exit;}
+$data=$pdo->query("SELECT k.*,t.nama_tamu,t.instansi,p.nama_pegawai,p.bagian FROM kunjungan k JOIN tamu t ON t.id=k.tamu_id JOIN pegawai p ON p.id=k.pegawai_id ORDER BY k.id DESC")->fetchAll();include "includes/header.php";?>
+<div class="d-flex justify-content-between mb-3"><h4>Data Kunjungan</h4><a href="daftar_kunjungan.php" class="btn btn-primary">Buat QR</a></div>
+<div class="card shadow-sm"><div class="card-body"><div class="table-responsive"><table class="table"><thead><tr><th>Tanggal</th><th>Tamu</th><th>Pegawai</th><th>Keperluan</th><th>Masuk</th><th>Keluar</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+<?php foreach($data as $r):?><tr><td><?=$r["tanggal"]?></td><td><?=htmlspecialchars($r["nama_tamu"])?></td><td><?=htmlspecialchars($r["nama_pegawai"])?></td><td><?=htmlspecialchars($r["keperluan"])?></td><td><?=$r["jam_masuk"]?></td><td><?=$r["jam_keluar"]??"-"?></td><td><?=$r["status"]?></td><td><?php if($r["status"]==="Berkunjung"):?><a class="btn btn-sm btn-success" href="?checkout=<?=$r["id"]?>">Check-out</a><?php endif;?></td></tr><?php endforeach;?>
+</tbody></table></div></div></div><?php include "includes/footer.php";?>
